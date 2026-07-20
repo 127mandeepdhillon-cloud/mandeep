@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FoodLink – Share Food. Share Hope.</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===== CSS Variables & Theme ===== */
+:root{
+  --primary:#16A34A;--primary-dark:#15803D;--primary-darker:#0F5C2E;
+  --primary-light:#DCFCE7;--primary-bg:#F0FDF4;
+  --accent:#F97316;--accent-light:#FFF7ED;--accent-dark:#EA580C;
+  --bg:#F0FDF4;--card:#FFFFFF;--text:#14532D;--text-sec:#3D6B4F;
+  --text-muted:#869B8F;--border:#D1FAE5;--shadow:0 2px 12px rgba(22,163,74,.08);
+  --shadow-lg:0 8px 30px rgba(22,163,74,.12);
+  --danger:#EF4444;--danger-light:#FEE2E2;
+  --warning:#F59E0B;--warning-light:#FEF3C7;
+  --success:#10B981;--success-light:#D1FAE5;
+  --nav-h:72px;--top-h:0px;
+  --radius:16px;--radius-sm:10px;--radius-full:9999px;
+}
+[data-theme="dark"]{
+  --primary:#22C55E;--primary-dark:#16A34A;--primary-darker:#0F5C2E;
+  --primary-light:#0A3D1F;--primary-bg:#081C10;
+  --accent:#FB923C;--accent-light:#2D1A08;
+  --bg:#0A1610;--card:#13291C;--text:#E8F5E9;--text-sec:#A7C4B5;
+  --text-muted:#5A7A66;--border:#1B3D28;
+  --shadow:0 2px 12px rgba(0,0,0,.3);--shadow-lg:0 8px 30px rgba(0,0,0,.4);
+  --danger-light:#3B1010;--warning-light:#3B2A08;--success-light:#082E1A;
+}
+
+/* ===== Reset & Base ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Nunito',sans-serif;background:#D1D5DB;color:var(--text);
+  min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+input,textarea,select,button{font-family:inherit;outline:none;border:none;background:none}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+img{display:block;max-width:100%}
+
+/* ===== App Container (Phone Frame) ===== */
+.app{
+  width:100%;max-width:430px;height:100dvh;max-height:932px;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+@media(min-width:768px){
+  .app{
+    height:92vh;border-radius:44px;
+    box-shadow:0 30px 80px rgba(0,0,0,.18),0 0 0 8px #1a1a1a;
+  }
+}
+
+/* ===== Splash Screen ===== */
+.splash{
+  position:absolute;inset:0;z-index:100;background:linear-gradient(160deg,var(--primary-dark),var(--primary));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .6s,transform .6s;
+}
+.splash.hide{opacity:0;transform:scale(1.1);pointer-events:none}
+.splash-logo{
+  width:100px;height:100px;border-radius:28px;
+  background:rgba(255,255,255,.15);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  animation:splashLogo 1s cubic-bezier(.34,1.56,.64,1) both;
+}
+.splash-logo i{font-size:48px;color:#fff}
+@keyframes splashLogo{0%{transform:scale(0) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.splash h1{
+  font-size:36px;font-weight:900;color:#fff;margin-top:20px;letter-spacing:-.5px;
+  animation:fadeUp .7s .3s both;
+}
+.splash p{
+  font-size:15px;color:rgba(255,255,255,.8);margin-top:6px;font-weight:600;
+  animation:fadeUp .7s .5s both;
+}
+.splash-bar{
+  width:120px;height:4px;background:rgba(255,255,255,.2);border-radius:4px;
+  margin-top:40px;overflow:hidden;animation:fadeUp .7s .7s both;
+}
+.splash-bar::after{
+  content:'';display:block;height:100%;width:0;background:#fff;border-radius:4px;
+  animation:loadBar 2s .9s ease-in-out forwards;
+}
+@keyframes loadBar{to{width:100%}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+
+/* ===== Auth Screen ===== */
+.auth{
+  position:absolute;inset:0;z-index:90;background:var(--bg);
+  display:flex;flex-direction:column;transition:opacity .4s,transform .4s;
+  overflow-y:auto;
+}
+.auth.hide{opacity:0;transform:translateY(20px);pointer-events:none}
+.auth-header{
+  padding:60px 28px 24px;text-align:center;
+  background:linear-gradient(180deg,var(--primary-bg),var(--bg));
+}
+.auth-header .mini-logo{
+  width:56px;height:56px;border-radius:16px;
+  background:var(--primary);display:inline-flex;align-items:center;justify-content:center;
+  margin-bottom:12px;
+}
+.auth-header .mini-logo i{font-size:26px;color:#fff}
+.auth-header h2{font-size:24px;font-weight:800;color:var(--text)}
+.auth-header p{font-size:14px;color:var(--text-muted);margin-top:4px}
+.auth-body{padding:8px 28px 40px;flex:1}
+.auth-tabs{
+  display:flex;gap:4px;background:var(--primary-light);border-radius:12px;padding:4px;margin-bottom:24px;
+}
+.auth-tab{
+  flex:1;padding:10px;text-align:center;border-radius:10px;font-weight:700;font-size:14px;
+  color:var(--text-sec);transition:all .25s;
+}
+.auth-tab.active{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(22,163,74,.3)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:700;color:var(--text-sec);margin-bottom:6px}
+.form-input{
+  width:100%;padding:12px 16px;border-radius:12px;
+  background:var(--card);border:2px solid var(--border);color:var(--text);
+  font-size:15px;transition:border-color .2s;
+}
+.form-input:focus{border-color:var(--primary)}
+.form-input.error{border-color:var(--danger)}
+.form-error{font-size:12px;color:var(--danger);margin-top:4px;display:none}
+.form-error.show{display:block}
+.form-row{display:flex;gap:12px}
+.form-row .form-group{flex:1}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.role-card{
+  padding:16px 12px;border-radius:14px;border:2px solid var(--border);
+  background:var(--card);text-align:center;transition:all .25s;cursor:pointer;
+}
+.role-card:hover{border-color:var(--primary-light)}
+.role-card.selected{border-color:var(--primary);background:var(--primary-light)}
+.role-card i{font-size:24px;color:var(--primary);margin-bottom:6px;display:block}
+.role-card span{font-size:13px;font-weight:700;color:var(--text)}
+.btn{
+  width:100%;padding:14px;border-radius:14px;font-size:15px;font-weight:700;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(22,163,74,.3)}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(249,115,22,.3)}
+.btn-accent:hover{background:var(--accent-dark)}
+.btn-outline{border:2px solid var(--border);color:var(--text-sec)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:10px;width:auto}
+.btn-google{
+  background:var(--card);border:2px solid var(--border);color:var(--text);
+  box-shadow:var(--shadow);margin-bottom:12px;
+}
+.btn-google img{width:20px;height:20px}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text-muted);font-size:13px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.forgot-link{font-size:13px;color:var(--primary);font-weight:700;text-align:right;margin:-8px 0 16px;display:block}
+
+/* ===== App Shell ===== */
+.app-shell{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .4s;pointer-events:none}
+.app-shell.show{opacity:1;pointer-events:auto}
+.screens{flex:1;position:relative;overflow:hidden}
+.tab-screen{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  padding-bottom:calc(var(--nav-h) + 16px);
+  opacity:0;transform:translateX(8px);transition:opacity .28s,transform .28s;
+  pointer-events:none;-webkit-overflow-scrolling:touch;
+}
+.tab-screen.active{opacity:1;transform:translateX(0);pointer-events:auto}
+
+/* ===== Bottom Navigation ===== */
+.bottom-nav{
+  position:absolute;bottom:0;left:0;right:0;height:var(--nav-h);
+  background:var(--card);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  padding-bottom:env(safe-area-inset-bottom);z-index:20;
+  box-shadow:0 -4px 20px rgba(0,0,0,.04);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 12px;border-radius:12px;transition:all .2s;position:relative;
+  min-width:56px;
+}
+.nav-item i{font-size:20px;color:var(--text-muted);transition:color .2s}
+.nav-item span{font-size:10px;font-weight:700;color:var(--text-muted);transition:color .2s}
+.nav-item.active i{color:var(--primary)}
+.nav-item.active span{color:var(--primary)}
+.nav-item.active::before{
+  content:'';position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  width:24px;height:3px;background:var(--primary);border-radius:0 0 4px 4px;
+}
+.nav-badge{
+  position:absolute;top:2px;right:6px;min-width:18px;height:18px;
+  background:var(--danger);color:#fff;font-size:10px;font-weight:800;
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  padding:0 5px;animation:badgePulse 2s infinite;
+}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+/* ===== Overlay Screens ===== */
+.overlay{
+  position:absolute;inset:0;z-index:30;background:var(--bg);
+  transform:translateX(100%);transition:transform .35s cubic-bezier(.32,.72,0,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.overlay.active{transform:translateX(0)}
+.overlay-header{
+  display:flex;align-items:center;gap:12px;padding:16px 20px;
+  background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.overlay-header .back-btn{
+  width:36px;height:36px;border-radius:10px;background:var(--primary-light);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--primary);font-size:16px;transition:all .2s;
+}
+.overlay-header .back-btn:active{transform:scale(.9)}
+.overlay-header h3{font-size:17px;font-weight:800;flex:1}
+.overlay-body{flex:1;overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch}
+
+/* ===== Home Screen ===== */
+.home-top{
+  padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between;
+}
+.greeting h2{font-size:22px;font-weight:800;color:var(--text)}
+.greeting p{font-size:13px;color:var(--text-muted);margin-top:2px}
+.home-top-right{display:flex;gap:10px;align-items:center}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;background:var(--card);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  color:var(--text-sec);font-size:16px;transition:all .2s;position:relative;
+}
+.icon-btn:active{transform:scale(.92)}
+.avatar{
+  width:40px;height:40px;border-radius:12px;background:var(--primary);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;overflow:hidden;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.search-bar{
+  margin:16px 20px 0;position:relative;
+}
+.search-bar input{
+  width:100%;padding:12px 16px 12px 44px;border-radius:14px;
+  background:var(--card);border:2px solid var(--border);color:var(--text);
+  font-size:14px;transition:border-color .2s;
+}
+.search-bar input:focus{border-color:var(--primary)}
+.search-bar i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px}
+
+/* Stats */
+.stats-row{
+  display:flex;gap:10px;padding:20px 20px 0;overflow-x:auto;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.stats-row::-webkit-scrollbar{display:none}
+.stat-card{
+  min-width:100px;flex:1;padding:14px;border-radius:14px;
+  background:var(--card);border:1px solid var(--border);
+  box-shadow:var(--shadow);text-align:center;
+}
+.stat-card .stat-icon{
+  width:36px;height:36px;border-radius:10px;margin:0 auto 8px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.stat-card .stat-num{font-size:22px;font-weight:900;color:var(--text)}
+.stat-card .stat-label{font-size:11px;color:var(--text-muted);font-weight:600;margin-top:2px}
+
+/* Section Headers */
+.section{padding:20px 20px 0}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-head h3{font-size:17px;font-weight:800;color:var(--text)}
+.section-head a{font-size:13px;font-weight:700;color:var(--primary)}
+
+/* Categories */
+.cat-scroll{
+  display:flex;gap:12px;overflow-x:auto;padding:0 20px;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-item{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  min-width:68px;cursor:pointer;transition:transform .2s;
+}
+.cat-item:active{transform:scale(.92)}
+.cat-icon{
+  width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;transition:all .25s;border:2px solid transparent;
+}
+.cat-item.active .cat-icon{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.cat-item span{font-size:11px;font-weight:700;color:var(--text-sec);white-space:nowrap}
+
+/* Donation Cards */
+.donation-list{display:flex;flex-direction:column;gap:14px}
+.donation-card{
+  background:var(--card);border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--border);box-shadow:var(--shadow);
+  transition:transform .2s,box-shadow .2s;cursor:pointer;
+}
+.donation-card:active{transform:scale(.98);box-shadow:var(--shadow-lg)}
+.donation-card-img{
+  width:100%;height:140px;object-fit:cover;position:relative;
+}
+.donation-card-img img{width:100%;height:100%;object-fit:cover}
+.donation-badges{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+.badge{
+  padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;
+  backdrop-filter:blur(8px);
+}
+.badge-urgent{background:rgba(239,68,68,.9);color:#fff}
+.badge-cat{background:rgba(255,255,255,.9);color:var(--text-sec)}
+.donation-card-body{padding:14px}
+.donation-card-body h4{font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px}
+.donation-meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--text-muted)}
+.donation-meta span{display:flex;align-items:center;gap:4px}
+.donation-meta i{font-size:11px;color:var(--primary)}
+.donation-card-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-top:1px solid var(--border);
+}
+.donor-info{display:flex;align-items:center;gap:8px}
+.donor-avatar{
+  width:28px;height:28px;border-radius:8px;background:var(--primary-light);
+  color:var(--primary);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;
+}
+.donor-name{font-size:12px;font-weight:700;color:var(--text-sec)}
+.request-count{font-size:12px;color:var(--accent);font-weight:700;display:flex;align-items:center;gap:4px}
+
+/* ===== Donate Screen ===== */
+.donate-screen{padding:20px}
+.photo-upload{
+  width:100%;height:160px;border-radius:var(--radius);border:2px dashed var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;transition:all .2s;overflow:hidden;position:relative;
+  background:var(--card);margin-bottom:20px;
+}
+.photo-upload:hover{border-color:var(--primary)}
+.photo-upload i{font-size:28px;color:var(--primary)}
+.photo-upload span{font-size:13px;font-weight:700;color:var(--text-muted)}
+.photo-upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-upload .remove-img{
+  position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;
+  background:rgba(0,0,0,.6);color:#fff;display:none;align-items:center;justify-content:center;
+  font-size:12px;z-index:2;
+}
+.photo-upload.has-image .remove-img{display:flex}
+.photo-upload.has-image i,.photo-upload.has-image span{display:none}
+
+/* ===== Requests Screen ===== */
+.req-tabs{display:flex;gap:4px;background:var(--primary-light);border-radius:12px;padding:4px;margin-bottom:20px}
+.req-tab{
+  flex:1;padding:9px;text-align:center;border-radius:10px;font-size:13px;
+  font-weight:700;color:var(--text-sec);transition:all .25s;cursor:pointer;
+}
+.req-tab.active{background:var(--primary);color:#fff}
+.req-card{
+  background:var(--card);border-radius:var(--radius);padding:16px;
+  border:1px solid var(--border);margin-bottom:12px;box-shadow:var(--shadow);
+}
+.req-card h4{font-size:15px;font-weight:800;color:var(--text);margin-bottom:8px}
+.req-info{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.req-info span{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.req-info i{color:var(--primary);width:14px;text-align:center}
+.status-badge{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 10px;
+  border-radius:8px;font-size:11px;font-weight:700;
+}
+.status-pending{background:var(--warning-light);color:var(--warning)}
+.status-approved{background:var(--success-light);color:var(--success)}
+.status-rejected{background:var(--danger-light);color:var(--danger)}
+.status-picked{background:var(--primary-light);color:var(--primary)}
+.status-delivered{background:var(--success-light);color:var(--success)}
+
+/* ===== Notifications ===== */
+.notif-item{
+  display:flex;gap:12px;padding:14px;border-radius:var(--radius);
+  background:var(--card);border:1px solid var(--border);margin-bottom:10px;
+  box-shadow:var(--shadow);transition:all .2s;cursor:pointer;
+}
+.notif-item.unread{border-left:3px solid var(--primary)}
+.notif-icon{
+  width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.notif-content{flex:1;min-width:0}
+.notif-content h4{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px}
+.notif-content p{font-size:12px;color:var(--text-muted);line-height:1.4}
+.notif-time{font-size:11px;color:var(--text-muted);white-space:nowrap;align-self:flex-start}
+
+/* ===== Profile ===== */
+.profile-header{
+  text-align:center;padding:30px 20px 20px;
+  background:linear-gradient(180deg,var(--primary-light),var(--bg));
+}
+.profile-avatar{
+  width:80px;height:80px;border-radius:24px;background:var(--primary);
+  color:#fff;display:inline-flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:900;margin-bottom:12px;box-shadow:0 4px 20px rgba(22,163,74,.3);
+}
+.profile-header h2{font-size:20px;font-weight:800;color:var(--text)}
+.profile-role{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 12px;
+  border-radius:8px;font-size:12px;font-weight:700;margin-top:6px;
+  background:var(--primary-light);color:var(--primary);
+}
+.profile-stats{
+  display:flex;gap:1px;background:var(--border);border-radius:var(--radius);
+  margin:16px 20px;overflow:hidden;
+}
+.profile-stat{flex:1;background:var(--card);padding:16px 8px;text-align:center}
+.profile-stat .num{font-size:20px;font-weight:900;color:var(--text)}
+.profile-stat .label{font-size:11px;color:var(--text-muted);font-weight:600;margin-top:2px}
+.badges-section{padding:0 20px;margin-bottom:16px}
+.badges-section h3{font-size:15px;font-weight:800;margin-bottom:12px;color:var(--text)}
+.badges-grid{display:flex;gap:10px;flex-wrap:wrap}
+.badge-item{
+  display:flex;align-items:center;gap:8px;padding:8px 14px;
+  border-radius:12px;background:var(--card);border:1px solid var(--border);
+  font-size:12px;font-weight:700;color:var(--text-sec);
+}
+.badge-item i{font-size:18px}
+.menu-section{padding:0 20px}
+.menu-item{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;
+  border-radius:14px;background:var(--card);border:1px solid var(--border);
+  margin-bottom:8px;transition:all .2s;cursor:pointer;
+}
+.menu-item:active{transform:scale(.98)}
+.menu-item i{font-size:18px;color:var(--primary);width:24px;text-align:center}
+.menu-item span{flex:1;font-size:14px;font-weight:700;color:var(--text)}
+.menu-item .chevron{color:var(--text-muted);font-size:14px}
+.toggle{
+  width:44px;height:24px;border-radius:12px;background:var(--border);
+  position:relative;transition:background .25s;cursor:pointer;flex-shrink:0;
+}
+.toggle.on{background:var(--primary)}
+.toggle::after{
+  content:'';position:absolute;width:20px;height:20px;border-radius:10px;
+  background:#fff;top:2px;left:2px;transition:transform .25s;
+  box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ===== Admin Dashboard ===== */
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.admin-stat{
+  padding:16px;border-radius:var(--radius);background:var(--card);
+  border:1px solid var(--border);box-shadow:var(--shadow);
+}
+.admin-stat .as-icon{
+  width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;margin-bottom:10px;
+}
+.admin-stat .as-num{font-size:24px;font-weight:900;color:var(--text)}
+.admin-stat .as-label{font-size:11px;color:var(--text-muted);font-weight:600;margin-top:2px}
+.chart-container{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:16px;margin-bottom:16px}
+.chart-container h4{font-size:14px;font-weight:800;margin-bottom:16px;color:var(--text)}
+.bar-chart{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-label{font-size:11px;font-weight:700;color:var(--text-sec);width:60px;text-align:right}
+.bar-track{flex:1;height:24px;background:var(--primary-light);border-radius:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:8px;transition:width 1s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.bar-fill span{font-size:10px;font-weight:800;color:#fff}
+.admin-list{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.admin-list-header{padding:14px 16px;border-bottom:1px solid var(--border)}
+.admin-list-header h4{font-size:14px;font-weight:800;color:var(--text)}
+.admin-list-item{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  border-bottom:1px solid var(--border);transition:background .15s;
+}
+.admin-list-item:last-child{border-bottom:none}
+.admin-list-item:active{background:var(--primary-light)}
+.admin-list-item .al-avatar{
+  width:36px;height:36px;border-radius:10px;background:var(--primary-light);
+  color:var(--primary);display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;flex-shrink:0;
+}
+.admin-list-item .al-info{flex:1;min-width:0}
+.admin-list-item .al-info h5{font-size:13px;font-weight:700;color:var(--text)}
+.admin-list-item .al-info p{font-size:11px;color:var(--text-muted)}
+.admin-list-item .al-actions{display:flex;gap:6px}
+
+/* ===== Chat ===== */
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat-bubble{
+  max-width:80%;padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.5;
+  animation:fadeUp .3s both;
+}
+.chat-bubble.sent{
+  align-self:flex-end;background:var(--primary);color:#fff;
+  border-bottom-right-radius:4px;
+}
+.chat-bubble.received{
+  align-self:flex-start;background:var(--card);color:var(--text);
+  border:1px solid var(--border);border-bottom-left-radius:4px;
+}
+.chat-bubble .chat-time{font-size:10px;opacity:.7;margin-top:4px}
+.chat-input-bar{
+  display:flex;gap:8px;padding:12px 16px;background:var(--card);
+  border-top:1px solid var(--border);flex-shrink:0;
+}
+.chat-input-bar input{
+  flex:1;padding:10px 16px;border-radius:12px;background:var(--bg);
+  border:2px solid var(--border);color:var(--text);font-size:14px;
+}
+.chat-input-bar input:focus{border-color:var(--primary)}
+.chat-send{
+  width:42px;height:42px;border-radius:12px;background:var(--primary);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:all .2s;
+}
+.chat-send:active{transform:scale(.9)}
+
+/* ===== Donation Detail ===== */
+.detail-img{width:100%;height:220px;object-fit:cover}
+.detail-body{padding:20px}
+.detail-body h2{font-size:22px;font-weight:900;color:var(--text);margin-bottom:8px}
+.detail-tags{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.detail-tags .badge{backdrop-filter:none}
+.detail-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.detail-info-item{
+  padding:12px;border-radius:12px;background:var(--primary-bg);
+}
+.detail-info-item .dii-label{font-size:11px;color:var(--text-muted);font-weight:600;margin-bottom:4px}
+.detail-info-item .dii-value{font-size:14px;font-weight:800;color:var(--text)}
+.detail-desc{font-size:14px;color:var(--text-sec);line-height:1.6;margin-bottom:20px}
+.detail-donor{
+  display:flex;align-items:center;gap:12px;padding:14px;
+  border-radius:14px;background:var(--card);border:1px solid var(--border);margin-bottom:20px;
+}
+.detail-donor .dd-avatar{
+  width:44px;height:44px;border-radius:12px;background:var(--primary);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;
+}
+.detail-donor .dd-info h4{font-size:14px;font-weight:800;color:var(--text)}
+.detail-donor .dd-info p{font-size:12px;color:var(--text-muted)}
+.detail-map{
+  width:100%;height:160px;border-radius:14px;overflow:hidden;
+  border:1px solid var(--border);margin-bottom:20px;background:var(--primary-light);
+}
+.detail-map iframe{width:100%;height:100%;border:0}
+.detail-actions{display:flex;gap:10px}
+.detail-actions .btn{flex:1}
+
+/* ===== Toast ===== */
+.toast{
+  position:absolute;top:16px;left:16px;right:16px;z-index:200;
+  padding:14px 18px;border-radius:14px;font-size:14px;font-weight:700;
+  display:flex;align-items:center;gap:10px;
+  transform:translateY(-120%);transition:transform .4s cubic-bezier(.32,.72,0,1);
+  box-shadow:0 8px 30px rgba(0,0,0,.15);
+}
+.toast.show{transform:translateY(0)}
+.toast-success{background:#065F46;color:#D1FAE5}
+.toast-error{background:#7F1D1D;color:#FEE2E2}
+.toast-info{background:#1E3A5F;color:#DBEAFE}
+
+/* ===== Modal ===== */
+.modal-overlay{
+  position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.5);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal-sheet{
+  width:100%;max-height:80%;background:var(--card);border-radius:24px 24px 0 0;
+  padding:20px;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,0,1);
+  overflow-y:auto;
+}
+.modal-overlay.show .modal-sheet{transform:translateY(0)}
+.modal-handle{
+  width:40px;height:4px;background:var(--border);border-radius:2px;
+  margin:0 auto 16px;
+}
+
+/* ===== QR Code ===== */
+.qr-container{
+  display:flex;flex-direction:column;align-items:center;padding:20px;
+  background:var(--card);border-radius:var(--radius);border:1px solid var(--border);
+  margin:16px 0;
+}
+.qr-container img{border-radius:8px}
+.qr-container p{font-size:12px;color:var(--text-muted);margin-top:10px;font-weight:600}
+
+/* ===== Misc Animations ===== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.anim-stagger>*{animation:slideUp .4s both}
+.anim-stagger>*:nth-child(1){animation-delay:.05s}
+.anim-stagger>*:nth-child(2){animation-delay:.1s}
+.anim-stagger>*:nth-child(3){animation-delay:.15s}
+.anim-stagger>*:nth-child(4){animation-delay:.2s}
+.anim-stagger>*:nth-child(5){animation-delay:.25s}
+.anim-stagger>*:nth-child(6){animation-delay:.3s}
+.anim-stagger>*:nth-child(7){animation-delay:.35s}
+.anim-stagger>*:nth-child(8){animation-delay:.4s}
+
+/* ===== Accessibility ===== */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar{width:0;height:0}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===== Splash Screen ===== -->
+  <div class="splash" id="splash" role="banner">
+    <div class="splash-logo"><i class="fas fa-seedling"></i></div>
+    <h1>FoodLink</h1>
+    <p>Share Food. Share Hope.</p>
+    <div class="splash-bar"></div>
+  </div>
+
+  <!-- ===== Auth Screen ===== -->
+  <div class="auth hide" id="authScreen">
+    <div class="auth-header">
+      <div class="mini-logo"><i class="fas fa-seedling"></i></div>
+      <h2>Welcome Back</h2>
+      <p>Sign in to continue sharing food</p>
+    </div>
+    <div class="auth-body">
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" role="tab" data-tab="login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" role="tab" data-tab="register" onclick="switchAuthTab('register')">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input class="form-input" type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+          <div class="form-error" id="loginEmailErr">Please enter a valid email</div>
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <input class="form-input" type="password" id="loginPass" placeholder="Enter your password" required autocomplete="current-password">
+          <div class="form-error" id="loginPassErr">Password is required</div>
+        </div>
+        <a href="#" class="forgot-link" onclick="handleForgot(event)">Forgot Password?</a>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-arrow-right"></i> Sign In</button>
+        <div class="divider">or continue with</div>
+        <button type="button" class="btn btn-google" onclick="handleGoogleSignIn()">
+          <i class="fab fa-google" style="color:#EA4335"></i> Sign in with Google
+        </button>
+        <button type="button" class="btn btn-outline" onclick="handlePhoneLogin()">
+          <i class="fas fa-phone"></i> Sign in with Phone
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" style="display:none" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input class="form-input" type="text" id="regName" placeholder="Your full name" required>
+          <div class="form-error" id="regNameErr">Name is required</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input class="form-input" type="email" id="regEmail" placeholder="Email" required>
+          </div>
+          <div class="form-group">
+            <label for="regPhone">Phone</label>
+            <input class="form-input" type="tel" id="regPhone" placeholder="Phone">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regPass">Password</label>
+          <input class="form-input" type="password" id="regPass" placeholder="Min 6 characters" required minlength="6">
+          <div class="form-error" id="regPassErr">Password must be at least 6 characters</div>
+        </div>
+        <div class="form-group">
+          <label>Select Your Role</label>
+          <div class="role-grid" id="roleGrid">
+            <div class="role-card selected" data-role="donor" onclick="selectRole(this)" tabindex="0" role="radio" aria-checked="true">
+              <i class="fas fa-hand-holding-heart"></i><span>Donor</span>
+            </div>
+            <div class="role-card" data-role="receiver" onclick="selectRole(this)" tabindex="0" role="radio" aria-checked="false">
+              <i class="fas fa-hands-helping"></i><span>Receiver</span>
+            </div>
+            <div class="role-card" data-role="volunteer" onclick="selectRole(this)" tabindex="0" role="radio" aria-checked="false">
+              <i class="fas fa-truck"></i><span>Volunteer</span>
+            </div>
+            <div class="role-card" data-role="admin" onclick="selectRole(this)" tabindex="0" role="radio" aria-checked="false">
+              <i class="fas fa-shield-halved"></i><span>Admin</span>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus"></i> Create Account</button>
+        <div class="divider">or continue with</div>
+        <button type="button" class="btn btn-google" onclick="handleGoogleSignIn()">
+          <i class="fab fa-google" style="color:#EA4335"></i> Sign up with Google
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Main App Shell ===== -->
+  <div class="app-shell" id="appShell">
+
+    <div class="screens">
+      <!-- Home Screen -->
+      <div class="tab-screen active" id="screen-home" role="tabpanel"></div>
+      <!-- Donate Screen -->
+      <div class="tab-screen" id="screen-donate" role="tabpanel"></div>
+      <!-- Requests Screen -->
+      <div class="tab-screen" id="screen-requests" role="tabpanel"></div>
+      <!-- Notifications Screen -->
+      <div class="tab-screen" id="screen-notifications" role="tabpanel"></div>
+      <!-- Profile Screen -->
+      <div class="tab-screen" id="screen-profile" role="tabpanel"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" role="navigation" aria-label="Main navigation">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')" aria-label="Home">
+        <i class="fas fa-house"></i><span>Home</span>
+      </button>
+      <button class="nav-item" data-tab="donate" onclick="switchTab('donate')" aria-label="Donate">
+        <i class="fas fa-plus-circle"></i><span>Donate</span>
+      </button>
+      <button class="nav-item" data-tab="requests" onclick="switchTab('requests')" aria-label="Requests">
+        <i class="fas fa-inbox"></i><span>Requests</span>
+      </button>
+      <button class="nav-item" data-tab="notifications" onclick="switchTab('notifications')" aria-label="Notifications">
+        <i class="fas fa-bell"></i><span>Alerts</span>
+        <div class="nav-badge" id="notifBadge">3</div>
+      </button>
+      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')" aria-label="Profile">
+        <i class="fas fa-user"></i><span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- Overlay: Donation Detail -->
+    <div class="overlay" id="overlay-detail" role="dialog" aria-label="Donation details"></div>
+    <!-- Overlay: My Donations -->
+    <div class="overlay" id="overlay-mydonations" role="dialog" aria-label="My donations"></div>
+    <!-- Overlay: Admin Dashboard -->
+    <div class="overlay" id="overlay-admin" role="dialog" aria-label="Admin dashboard"></div>
+    <!-- Overlay: Chat -->
+    <div class="overlay" id="overlay-chat" role="dialog" aria-label="Chat"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal" onclick="closeModal(event)">
+    <div class="modal-sheet" id="modalContent">
+      <div class="modal-handle"></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Data ===== */
+const categories = [
+  { name:'Vegetables', icon:'fa-carrot', color:'#22C55E', bg:'#DCFCE7' },
+  { name:'Fruits', icon:'fa-apple-whole', color:'#EF4444', bg:'#FEE2E2' },
+  { name:'Grains', icon:'fa-wheat-awn', color:'#F59E0B', bg:'#FEF3C7' },
+  { name:'Dairy', icon:'fa-cheese', color:'#F97316', bg:'#FFF7ED' },
+  { name:'Meat', icon:'fa-drumstick-bite', color:'#DC2626', bg:'#FEE2E2' },
+  { name:'Bakery', icon:'fa-bread-slice', color:'#D97706', bg:'#FEF3C7' },
+  { name:'Canned', icon:'fa-jar', color:'#78716C', bg:'#F5F5F4' },
+  { name:'Other', icon:'fa-utensils', color:'#6B7280', bg:'#F3F4F6' },
+];
+
+const donations = [
+  {
+    id:1, food:'Fresh Organic Vegetables', category:'Vegetables',
+    quantity:'5 kg', servings:15,
+    donor:{ name:'Samarth Jain', initials:'SJ' },
+    address:'Raman KumarHouse No. 102, Nirankari ColonyFatehgarh Churian RoadAmritsar - 143001Punjab, INDIA', pickupTime:'2:00 PM - 5:00 PM',
+    expiry:'Today, 6:00 PM',
+    image:'https://assets.cntraveller.in/photos/60ba23b90f3a5367ec9fe85b/4:3/w_1024,h_768,c_limit/Farm-fresh-produce-1366x768.jpg',
+    distance:'0.5 km', urgent:true, status:'active',
+    description:'Fresh organic vegetables from my garden including tomatoes, cucumbers, bell peppers, and lettuce. All harvested this morning and in excellent condition.',
+    postedAt:'30 min ago', requests:3, lat:40.7128, lng:-74.006
+  },
+  {
+    id:2, food:'Homemade Bread Loaves', category:'Bakery',
+    quantity:'8 loaves', servings:24,
+    donor:{ name:'Manika Rani', initials:'MR' },
+    address:'Patiala (Residential).No. 235, Urban Estate, Phase 2Near Leela BhawanPatiala, Punjab 147001INDIA', pickupTime:'10:00 AM - 2:00 PM',
+    expiry:'Tomorrow, 8:00 AM',
+    image:'https://redstaryeast.com/wp-content/uploads/2016/11/Homemade-Fluffy-White-Bread-72-dpi.jpg',
+    distance:'1.2 km', urgent:false, status:'active',
+    description:'Freshly baked whole wheat and sourdough bread. Made with organic flour. Perfect for sandwiches or toast.',
+    postedAt:'1 hour ago', requests:1, lat:40.7138, lng:-74.003
+  },
+  {
+    id:3, food:'Cooked Rice & Curry', category:'Other',
+    quantity:'3 large pots', servings:30,
+    donor:{ name:'Parmeet Singh', initials:'PS' },
+    address:'Plot No. 45, Golden AvenueOpposite Guru Nanak Dev UniversityAmritsar, Punjab 143005INDIA', pickupTime:'12:00 PM - 3:00 PM',
+    expiry:'Today, 4:00 PM',
+    image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpfO-Dyiq-cBm7LZWTTXK49TfXojjxE4RLF9uyXJnw3t1v1cZzVZ1MkwVx&s=10',
+    distance:'2.1 km', urgent:true, status:'active',
+    description:'Vegetable curry with basmati rice, freshly prepared. Includes dal and raita. Suitable for a community meal.',
+    postedAt:'45 min ago', requests:5, lat:40.7148, lng:-74.009
+  },
+  {
+    id:4, food:'Fresh Fruits Basket', category:'Fruits',
+    quantity:'10 kg', servings:25,
+    donor:{ name:'Amanpreet Singh', initials:'AS' },
+    address:'Village & Post Office - Khurla KingraNear DAV CollegeJalandhar, Punjab 144001INDIA', pickupTime:'9:00 AM - 6:00 PM',
+    expiry:'Tomorrow, 12:00 PM',
+    image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRiaeinxO7RhUxBPvZc8eDiepAiDgGc3TVzzHTyrmAFV6CBkjOJK9B2xGx&s=10',
+    distance:'0.8 km', urgent:false, status:'active',
+    description:'Mixed seasonal fruits including apples, oranges, bananas, and grapes. All fresh from the local market.',
+    postedAt:'2 hours ago', requests:2, lat:40.7118, lng:-74.002
+  },
+  {
+    id:5, food:'Packaged Dairy Products', category:'Dairy',
+    quantity:'20 packs', servings:20,
+    donor:{ name:'Lovely Roy', initials:'LR' },
+    address:'No. 112, Sector 3Near Old Post OfficeRajpura, Punjab 140401INDIA', pickupTime:'8:00 AM - 12:00 PM',
+    expiry:'Today, 8:00 PM',
+    image:'https://www.designerpeople.com/wp-content/uploads/2023/09/milk-packaging-design-1024x1024.webp',
+    distance:'3.0 km', urgent:true, status:'active',
+    description:'Unopened milk, yogurt, and cheese packets from our cafe surplus. All within expiry date.',
+    postedAt:'20 min ago', requests:4, lat:40.7158, lng:-74.008
+  },
+  {
+    id:6, food:'Canned Food Collection', category:'Canned',
+    quantity:'50 cans', servings:50,
+    donor:{ name:'Jaswinder Singh', initials:'JS' },
+    address:'Flat No. C-4, Maya GardenVIP Road, ZirakpurPunjab 140603INDIA', pickupTime:'10:00 AM - 4:00 PM',
+    expiry:'6 months from now',
+    image:'https://media.istockphoto.com/id/1333790678/photo/close-up-of-a-young-woman-carrying-a-box-of-food-donations.jpg?s=612x612&w=0&k=20&c=FMOgOCqFCCnLwz1WX_fxnxz8PqPtAtZhqyRXVeQ1RME=',
+    distance:'4.5 km', urgent:false, status:'active',
+    description:'Assorted canned goods including beans, corn, tomatoes, and soup. Perfect for food banks and shelters.',
+    postedAt:'3 hours ago', requests:0, lat:40.7108, lng:-74.004
+  },
+  {
+    id:7, food:'Cooked Chicken Meals', category:'Meat',
+    quantity:'15 boxes', servings:15,
+    donor:{ name:'Amrita Jain', initials:'AJ' },
+    address:'Superintending Engineer, BDARoom No. 304, BDA ComplexMini Secretariat RoadBathinda, Punjab 151001INDIA', pickupTime:'11:00 AM - 2:00 PM',
+    expiry:'Today, 5:00 PM',
+    image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnL1uTfjwTlHpXXdT6oAoHawDoIzZQiudU4tQ5FwOBm-XUdQfdWQNxd5rB&s=10',
+    distance:'1.8 km', urgent:true, status:'active',
+    description:'Grilled chicken with roasted vegetables and mashed potatoes. Individually packed meals, refrigerated.',
+    postedAt:'15 min ago', requests:6, lat:40.7168, lng:-74.001
+  },
+  {
+    id:8, food:'Rice & Grain Bags', category:'Grains',
+    quantity:'25 kg', servings:100,
+    donor:{ name:'Community Kitchen', initials:'CK' },
+    address:'Ground Floor, G.S. Tower, D-9 / D-10Caliber Market, Patiala RoadRajpura, Punjab - 140401', pickupTime:'9:00 AM - 5:00 PM',
+    expiry:'3 months from now',
+    image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSevmO3p8UE3Y0VfV8FTUuKlZnoym3Zg8G-lPlmhbgkObbGStCSrXlFaShN&s=10',
+    distance:'2.8 km', urgent:false, status:'active',
+    description:'Unopened bags of basmati rice, quinoa, and oats. Sealed and stored properly. Great for community kitchens.',
+    postedAt:'5 hours ago', requests:1, lat:40.7098, lng:-74.007
+  },
+];
+
+const notifications = [
+  { id:1, type:'request', icon:'fa-hand-holding-heart', color:'#F97316', bg:'#FFF7ED', title:'New Request', message:'Manikarma sharma requested your "Fresh Organic Vegetables" donation.', time:'5 min ago', read:false },
+  { id:2, type:'delivery', icon:'fa-truck', color:'#16A34A', bg:'#DCFCE7', title:'Pickup Reminder', message:'Your donation "Homemade Bread Loaves" pickup is in 2 hours.', time:'20 min ago', read:false },
+  { id:3, type:'thankyou', icon:'fa-heart', color:'#EF4444', bg:'#FEE2E2', title:'Thank You!', message:'Sunrise Shelter thanked you for the "Cooked Rice & Curry" donation.', time:'1 hour ago', read:false },
+  { id:4, type:'approved', icon:'fa-check-circle', color:'#10B981', bg:'#D1FAE5', title:'Request Approved', message:'Your request for "Fresh Fruits Basket" has been approved by Dharmendra Roy .', time:'2 hours ago', read:true },
+  { id:5, type:'update', icon:'fa-info-circle', color:'#3B82F6', bg:'#DBEAFE', title:'Delivery Completed', message:'Volunteer Tom has delivered your donation to Hope Community Center.', time:'Yesterday', read:true },
+  { id:6, type:'badge', icon:'fa-trophy', color:'#F59E0B', bg:'#FEF3C7', title:'New Badge Earned', message:'Congratulations! You earned the "Generous Giver" badge for 10 donations.', time:'2 days ago', read:true },
+];
+
+const myDonations = [
+  { id:101, food:'Pasta & Sauce', category:'Other', quantity:'4 boxes', servings:16, status:'active', postedAt:'Today', requests:2, image:'https://thegreekfoodie.com/wp-content/uploads/2025/01/Greek_Tomato_Sauce_SQ-1.jpg' },
+  { id:102, food:'Sandwich Platters', category:'Bakery', quantity:'6 platters', servings:36, status:'completed', postedAt:'Yesterday', requests:3, image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTklH8N6IqKRf8slXg0spK5u_lebVrPXgLeqH-6s5Jnqg01Xljqt9zh64k&s=10' },
+  { id:103, food:'Salad Bowls', category:'Vegetables', quantity:'10 bowls', servings:10, status:'expired', postedAt:'3 days ago', requests:0, image:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJziLTBCmguzy1HvT9JOzsAkqcbQKfHSE_orQWrDlDpwlTEoT3cVOEgENt&s=10' },
+];
+
+const myRequests = [
+  { id:201, food:'Fresh Organic Vegetables', donor:'Sorav Pehwa', status:'pending', requestedAt:'Today, 10:30 AM' },
+  { id:202, food:'Fresh Fruits Basket', donor:'Davinder kumar', status:'approved', requestedAt:'Yesterday, 2:15 PM' },
+  { id:203, food:'Cooked Chicken Meals', donor:'Arthi devi', status:'rejected', requestedAt:'2 days ago' },
+];
+
+const volunteerTasks = [
+  { id:301, food:'Homemade Bread Loaves', from:'Sukveer Singh', to:'Sunrise Shelter', status:'available', address:'456 Oak Avenue' },
+  { id:302, food:'Cooked Rice & Curry', from:'Parwinder Singh', to:'Hope Community Center', status:'picked', address:'789 Elm Road' },
+];
+
+const sampleMessages = [
+  { text:'Hi, I\'d like to request the fresh vegetables. Can I pick them up at 3 PM?', sent:false, time:'10:30 AM' },
+  { text:'Of course! 3 PM works perfectly. I\'ll have them ready at the front door.', sent:true, time:'10:32 AM' },
+  { text:'Great, thank you so much! Is there parking nearby?', sent:false, time:'10:33 AM' },
+  { text:'Yes, there\'s free street parking right in front of the house. I\'ll mark the spot.', sent:true, time:'10:35 AM' },
+];
+
+/* ===== State ===== */
+const state = {
+  user: null,
+  currentTab: 'home',
+  darkMode: false,
+  selectedRole: 'donor',
+  selectedCategory: null,
+  searchQuery: '',
+  donatedImage: null,
+  messages: [...sampleMessages],
+  chatDonation: null,
+  reqTab: 'incoming',
+  myDonTab: 'active',
+};
+
+/* ===== Utilities ===== */
+function $(sel){ return document.querySelector(sel); }
+function $$(sel){ return document.querySelectorAll(sel); }
+
+function getGreeting(){
+  const h = new Date().getHours();
+  if(h < 12) return 'Good morning';
+  if(h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function showToast(message, type='success'){
+  const t = $('#toast');
+  const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', info:'fa-info-circle' };
+  t.className = `toast toast-${type} show`;
+  t.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i> ${message}`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=> t.classList.remove('show'), 3000);
+}
+
+function openModal(html){
+  $('#modalBody').innerHTML = html;
+  $('#modal').classList.add('show');
+}
+
+function closeModal(e){
+  if(e && e.target !== $('#modal')) return;
+  $('#modal').classList.remove('show');
+}
+
+/* ===== Splash & Auth ===== */
+function initSplash(){
+  setTimeout(()=>{
+    $('#splash').classList.add('hide');
+    setTimeout(()=>{ $('#splash').style.display='none'; $('#authScreen').classList.remove('hide'); }, 600);
+  }, 3200);
+}
+
+function switchAuthTab(tab){
+  $$('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  $('#loginForm').style.display = tab==='login' ? 'block' : 'none';
+  $('#registerForm').style.display = tab==='register' ? 'block' : 'none';
+  const h2 = $('.auth-header h2');
+  const p = $('.auth-header p');
+  if(tab==='login'){ h2.textContent='Welcome Back'; p.textContent='Sign in to continue sharing food'; }
+  else { h2.textContent='Join FoodLink'; p.textContent='Create an account to start making a difference'; }
+}
+
+function selectRole(el){
+  $$('.role-card').forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-checked','false'); });
+  el.classList.add('selected');
+  el.setAttribute('aria-checked','true');
+  state.selectedRole = el.dataset.role;
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const email = $('#loginEmail').value.trim();
+  const pass = $('#loginPass').value;
+  let valid = true;
+  if(!email || !email.includes('@')){ $('#loginEmail').classList.add('error'); $('#loginEmailErr').classList.add('show'); valid=false; }
+  else { $('#loginEmail').classList.remove('error'); $('#loginEmailErr').classList.remove('show'); }
+  if(!pass){ $('#loginPass').classList.add('error'); $('#loginPassErr').classList.add('show'); valid=false; }
+  else { $('#loginPass').classList.remove('error'); $('#loginPassErr').classList.remove('show'); }
+  if(!valid) return;
+  // Demo: accept any valid input
+  const name = email.split('@')[0].replace(/[^a-zA-Z]/g,' ').replace(/\b\w/g,l=>l.toUpperCase());
+  state.user = { name, email, role:'donor', initials: name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase() };
+  showApp();
+}
+
+function handleRegister(e){
+  e.preventDefault();
+  const name = $('#regName').value.trim();
+  const email = $('#regEmail').value.trim();
+  const pass = $('#regPass').value;
+  let valid = true;
+  if(!name){ $('#regName').classList.add('error'); $('#regNameErr').classList.add('show'); valid=false; }
+  else { $('#regName').classList.remove('error'); $('#regNameErr').classList.remove('show'); }
+  if(pass && pass.length < 6){ $('#regPass').classList.add('error'); $('#regPassErr').classList.add('show'); valid=false; }
+  else { $('#regPass').classList.remove('error'); $('#regPassErr').classList.remove('show'); }
+  if(!valid) return;
+  state.user = {
+    name, email, role: state.selectedRole,
+    phone: $('#regPhone').value.trim(),
+    initials: name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()
+  };
+  showToast('Account created successfully!');
+  showApp();
+}
+
+function handleGoogleSignIn(){
+  state.user = { name:'Alex Rivera', email:'alex@gmail.com', role:'donor', initials:'AR' };
+  showToast('Signed in with Google');
+  showApp();
+}
+
+function handlePhoneLogin(){
+  openModal(`
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;color:var(--text)">Phone Sign In</h3>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input class="form-input" type="tel" placeholder="+1 (555) 000-0000" id="phoneInput">
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">We'll send a verification code to your phone number.</p>
+    <button class="btn btn-primary" onclick="verifyPhone()">Send Code</button>
+  `);
+}
+
+function verifyPhone(){
+  const phone = $('#phoneInput')?.value.trim();
+  if(!phone){ showToast('Please enter a phone number','error'); return; }
+  closeModal({target:$('#modal')});
+  state.user = { name:'Alex Rivera', email:'', phone, role:'donor', initials:'AR' };
+  showToast('Phone verified successfully!');
+  showApp();
+}
+
+function handleForgot(e){
+  e.preventDefault();
+  openModal(`
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:8px;color:var(--text)">Reset Password</h3>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Enter your email and we'll send a reset link.</p>
+    <div class="form-group">
+      <input class="form-input" type="email" placeholder="your@email.com" id="forgotEmail">
+    </div>
+    <button class="btn btn-primary" onclick="sendReset()">Send Reset Link</button>
+  `);
+}
+
+function sendReset(){
+  const email = $('#forgotEmail')?.value.trim();
+  if(!email){ showToast('Please enter your email','error'); return; }
+  closeModal({target:$('#modal')});
+  showToast('Reset link sent to your email!');
+}
+
+/* ===== App Shell ===== */
+function showApp(){
+  $('#authScreen').classList.add('hide');
+  setTimeout(()=>{
+    $('#authScreen').style.display='none';
+    $('#appShell').classList.add('show');
+    renderHome();
+    renderDonate();
+    renderRequests();
+    renderNotifications();
+    renderProfile();
+    updateNavBadge();
+  }, 400);
+}
+
+/* ===== Tab Navigation ===== */
+function switchTab(tab){
+  if(state.currentTab === tab) return;
+  state.currentTab = tab;
+  $$('.tab-screen').forEach(s => s.classList.remove('active'));
+  $(`#screen-${tab}`).classList.add('active');
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+  // Re-render on switch for fresh data
+  if(tab === 'home') renderHome();
+  if(tab === 'notifications') renderNotifications();
+  if(tab === 'requests') renderRequests();
+}
+
+function updateNavBadge(){
+  const unread = notifications.filter(n=>!n.read).length;
+  const badge = $('#notifBadge');
+  if(unread > 0){ badge.style.display='flex'; badge.textContent=unread; }
+  else { badge.style.display='none'; }
+}
+
+/* ===== Overlay Navigation ===== */
+function pushOverlay(id){
+  const el = $(`#overlay-${id}`);
+  el.style.display='flex';
+  requestAnimationFrame(()=> el.classList.add('active'));
+}
+function popOverlay(id){
+  const el = $(`#overlay-${id}`);
+  el.classList.remove('active');
+  setTimeout(()=>{ el.style.display='none'; el.innerHTML=''; }, 350);
+}
+
+/* ===== Render: Home ===== */
+function renderHome(){
+  const u = state.user;
+  const filtered = getFilteredDonations();
+  const urgent = donations.filter(d=>d.urgent && d.status==='active');
+  const html = `
+    <div class="home-top">
+      <div class="greeting">
+        <h2>${getGreeting()}, ${u.name.split(' ')[0]}</h2>
+        <p>Let's share some food today</p>
+      </div>
+      <div class="home-top-right">
+        <button class="icon-btn" onclick="switchTab('notifications')" aria-label="Notifications">
+          <i class="fas fa-bell"></i>
+          ${notifications.filter(n=>!n.read).length ? `<span style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--danger);border-radius:50%"></span>` : ''}
+        </button>
+        <div class="avatar" onclick="switchTab('profile')">${u.initials}</div>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Search donations..." value="${state.searchQuery}" oninput="handleSearch(this.value)" aria-label="Search donations">
+    </div>
+
+    <div class="stats-row anim-stagger">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#DCFCE7;color:#16A34A"><i class="fas fa-utensils"></i></div>
+        <div class="stat-num" data-count="1247">0</div>
+        <div class="stat-label">Meals Shared</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FFF7ED;color:#F97316"><i class="fas fa-box-open"></i></div>
+        <div class="stat-num" data-count="${donations.filter(d=>d.status==='active').length}">0</div>
+        <div class="stat-label">Active Donations</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#DBEAFE;color:#3B82F6"><i class="fas fa-users"></i></div>
+        <div class="stat-num" data-count="389">0</div>
+        <div class="stat-label">People Helped</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h3>Categories</h3></div>
+    </div>
+    <div class="cat-scroll anim-stagger">
+      <div class="cat-item ${!state.selectedCategory?'active':''}" onclick="filterCategory(null)">
+        <div class="cat-icon" style="background:var(--primary-light);color:var(--primary)"><i class="fas fa-border-all"></i></div>
+        <span>All</span>
+      </div>
+      ${categories.map(c => `
+        <div class="cat-item ${state.selectedCategory===c.name?'active':''}" onclick="filterCategory('${c.name}')">
+          <div class="cat-icon" style="background:${c.bg};color:${c.color}"><i class="fas ${c.icon}"></i></div>
+          <span>${c.name}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    ${urgent.length ? `
+    <div class="section">
+      <div class="section-head"><h3 style="color:var(--danger)"><i class="fas fa-bolt" style="margin-right:6px"></i>Urgent Donations</h3></div>
+      <div class="donation-list">
+        ${urgent.slice(0,2).map(d => renderDonationCard(d)).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="section">
+      <div class="section-head">
+        <h3>Nearby Donations</h3>
+        <a href="#" onclick="switchTab('requests');return false">View All</a>
+      </div>
+      <div class="donation-list anim-stagger" style="padding:0 20px">
+        ${filtered.length ? filtered.map(d => renderDonationCard(d)).join('') : '<p style="text-align:center;color:var(--text-muted);padding:40px 0;font-weight:600">No donations found</p>'}
+      </div>
+    </div>
+
+    <div style="height:20px"></div>
+  `;
+  $('#screen-home').innerHTML = html;
+  animateCounters();
+}
+
+function renderDonationCard(d){
+  return `
+    <article class="donation-card" onclick="openDonationDetail(${d.id})" tabindex="0" role="button" aria-label="View ${d.food}">
+      <div class="donation-card-img">
+        <img src="${d.image}" alt="${d.food}" loading="lazy">
+        <div class="donation-badges">
+          ${d.urgent ? '<span class="badge badge-urgent">Urgent</span>' : ''}
+          <span class="badge badge-cat">${d.category}</span>
+        </div>
+      </div>
+      <div class="donation-card-body">
+        <h4>${d.food}</h4>
+        <div class="donation-meta">
+          <span><i class="fas fa-map-marker-alt"></i> ${d.distance}</span>
+          <span><i class="fas fa-clock"></i> ${d.postedAt}</span>
+          <span><i class="fas fa-users"></i> ${d.servings} servings</span>
+        </div>
+      </div>
+      <div class="donation-card-footer">
+        <div class="donor-info">
+          <div class="donor-avatar">${d.donor.initials}</div>
+          <span class="donor-name">${d.donor.name}</span>
+        </div>
+        ${d.requests > 0 ? `<div class="request-count"><i class="fas fa-hand-holding-heart"></i> ${d.requests} requests</div>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function getFilteredDonations(){
+  let list = donations.filter(d => d.status === 'active');
+  if(state.selectedCategory) list = list.filter(d => d.category === state.selectedCategory);
+  if(state.searchQuery){
+    const q = state.searchQuery.toLowerCase();
+    list = list.filter(d => d.food.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) || d.donor.name.toLowerCase().includes(q));
+  }
+  return list;
+}
+
+function handleSearch(val){
+  state.searchQuery = val;
+  renderHome();
+}
+
+function filterCategory(cat){
+  state.selectedCategory = cat;
+  renderHome();
+}
+
+function animateCounters(){
+  $$('.stat-num[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    let current = 0;
+    const step = Math.max(1, Math.floor(target / 40));
+    const interval = setInterval(()=>{
+      current += step;
+      if(current >= target){ current = target; clearInterval(interval); }
+      el.textContent = current.toLocaleString();
+    }, 30);
+  });
+}
+
+/* ===== Render: Donate ===== */
+function renderDonate(){
+  const html = `
+    <div style="padding:20px 20px 0">
+      <h2 style="font-size:22px;font-weight:800;color:var(--text)">Donate Food</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Share your surplus food with those in need</p>
+    </div>
+    <div class="donate-screen">
+      <div class="photo-upload ${state.donatedImage?'has-image':''}" id="photoUpload" onclick="document.getElementById('photoInput').click()" tabindex="0" role="button" aria-label="Upload food photo">
+        ${state.donatedImage ? `<img src="${state.donatedImage}" alt="Food photo"><div class="remove-img" onclick="event.stopPropagation();removeDonationPhoto()"><i class="fas fa-times"></i></div>` : ''}
+        <i class="fas fa-camera"></i>
+        <span>Tap to add a photo</span>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+
+      <form onsubmit="handleDonateSubmit(event)">
+        <div class="form-group">
+          <label for="donFoodName">Food Name</label>
+          <input class="form-input" type="text" id="donFoodName" placeholder="e.g. Fresh Vegetable Salad" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="donCategory">Category</label>
+            <select class="form-input" id="donCategory" required>
+              <option value="">Select</option>
+              ${categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="donQuantity">Quantity</label>
+            <input class="form-input" type="text" id="donQuantity" placeholder="e.g. 5 kg" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="donServings">Servings</label>
+            <input class="form-input" type="number" id="donServings" placeholder="e.g. 10" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="donExpiry">Expiry Date</label>
+            <input class="form-input" type="datetime-local" id="donExpiry" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="donAddress">Pickup Address</label>
+          <input class="form-input" type="text" id="donAddress" placeholder="Full pickup address" required>
+        </div>
+        <div class="form-group">
+          <label for="donTime">Pickup Time</label>
+          <input class="form-input" type="text" id="donTime" placeholder="e.g. 10:00 AM - 2:00 PM" required>
+        </div>
+        <div class="form-group">
+          <label for="donNotes">Notes (optional)</label>
+          <textarea class="form-input" id="donNotes" rows="3" placeholder="Any additional details about the food..." style="resize:none"></textarea>
+        </div>
+        <button type="submit" class="btn btn-accent" style="margin-top:8px"><i class="fas fa-paper-plane"></i> Submit Donation</button>
+      </form>
+      <div style="height:20px"></div>
+    </div>
+  `;
+  $('#screen-donate').innerHTML = html;
+}
+
+function handlePhotoUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    state.donatedImage = ev.target.result;
+    renderDonate();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeDonationPhoto(){
+  state.donatedImage = null;
+  renderDonate();
+}
+
+function handleDonateSubmit(e){
+  e.preventDefault();
+  const name = $('#donFoodName').value.trim();
+  const cat = $('#donCategory').value;
+  const qty = $('#donQuantity').value.trim();
+  const serv = parseInt($('#donServings').value);
+  const addr = $('#donAddress').value.trim();
+  const time = $('#donTime').value.trim();
+  const expiry = $('#donExpiry').value;
+  const notes = $('#donNotes').value.trim();
+
+  if(!name || !cat || !qty || !serv || !addr || !time || !expiry){
+    showToast('Please fill in all required fields','error');
+    return;
+  }
+
+  const newDonation = {
+    id: Date.now(),
+    food: name, category: cat, quantity: qty, servings: serv,
+    donor: { name: state.user.name, initials: state.user.initials },
+    address: addr, pickupTime: time,
+    expiry: new Date(expiry).toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),
+    image: state.donatedImage || `https://picsum.photos/seed/${Date.now()}/400/300`,
+    distance: '0.0 km', urgent: false, status: 'active',
+    description: notes || 'No additional notes provided.',
+    postedAt: 'Just now', requests: 0, lat: 40.7128, lng: -74.006
+  };
+
+  donations.unshift(newDonation);
+  myDonations.unshift({
+    id: newDonation.id, food: name, category: cat, quantity: qty,
+    servings: serv, status: 'active', postedAt: 'Today', requests: 0,
+    image: newDonation.image
+  });
+
+  state.donatedImage = null;
+  renderDonate();
+  showToast('Donation posted successfully!');
+  openModal(`
+    <div style="text-align:center;padding:10px 0">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--success-light);color:var(--success);display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px"><i class="fas fa-check"></i></div>
+      <h3 style="font-size:20px;font-weight:800;color:var(--text);margin-bottom:8px">Donation Posted</h3>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px">Your "${name}" donation is now visible to nearby receivers and charities.</p>
+      <div class="qr-container">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=FOODLINK-${newDonation.id}" alt="Pickup QR Code" width="150" height="150">
+        <p>Show this QR code at pickup for verification</p>
+      </div>
+      <button class="btn btn-primary" onclick="closeModal({target:document.getElementById('modal')})">Done</button>
+    </div>
+  `);
+}
+
+/* ===== Render: Donation Detail ===== */
+function openDonationDetail(id){
+  const d = donations.find(x => x.id === id);
+  if(!d) return;
+  const mapUrl = `https://wiki.openstreetmap.org/wiki/Punjab,_India`;
+  const html = `
+    <div class="overlay-header">
+      <button class="back-btn" onclick="popOverlay('detail')" aria-label="Go back"><i class="fas fa-arrow-left"></i></button>
+      <h3>Donation Details</h3>
+      <button class="icon-btn" onclick="shareDonation(${d.id})" aria-label="Share"><i class="fas fa-share-alt"></i></button>
+    </div>
+    <div class="overlay-body" style="padding:0">
+      <img class="detail-img" src="${d.image}" alt="${d.food}">
+      <div class="detail-body">
+        <h2>${d.food}</h2>
+        <div class="detail-tags">
+          <span class="badge badge-cat">${d.category}</span>
+          ${d.urgent ? '<span class="badge badge-urgent">Urgent</span>' : ''}
+          <span class="badge" style="background:var(--success-light);color:var(--success)">Active</span>
+        </div>
+
+        <div class="detail-info-grid">
+          <div class="detail-info-item">
+            <div class="dii-label">Quantity</div>
+            <div class="dii-value">${d.quantity}</div>
+          </div>
+          <div class="detail-info-item">
+            <div class="dii-label">Servings</div>
+            <div class="dii-value">${d.servings} people</div>
+          </div>
+          <div class="detail-info-item">
+            <div class="dii-label">Pickup Time</div>
+            <div class="dii-value">${d.pickupTime}</div>
+          </div>
+          <div class="detail-info-item">
+            <div class="dii-label">Available Until</div>
+            <div class="dii-value">${d.expiry}</div>
+          </div>
+        </div>
+
+        <p class="detail-desc">${d.description}</p>
+
+        <div class="detail-donor">
+          <div class="dd-avatar">${d.donor.initials}</div>
+          <div class="dd-info">
+            <h4>${d.donor.name}</h4>
+            <p><i class="fas fa-map-marker-alt" style="color:var(--primary);margin-right:4px"></i>${d.address}</p>
+          </div>
+        </div>
+
+        <div class="detail-map">
+          <iframe src="${mapUrl}" loading="lazy" title="Pickup location map"></iframe>
+        </div>
+
+        <div class="detail-actions">
+          <button class="btn btn-outline" onclick="openChat(${d.id})"><i class="fas fa-comment"></i> Contact</button>
+          <button class="btn btn-accent" onclick="requestDonation(${d.id})"><i class="fas fa-hand-holding-heart"></i> Request</button>
+        </div>
+      </div>
+    </div>
+  `;
+  $('#overlay-detail').innerHTML = html;
+  pushOverlay('detail');
+}
+
+function shareDonation(id){
+  if(navigator.share){
+    navigator.share({ title:'FoodLink Donation', text:'Check out this food donation on FoodLink!', url:window.location.href });
+  } else {
+    showToast('Link copied to clipboard!','info');
+  }
+}
+
+function requestDonation(id){
+  const d = donations.find(x=>x.id===id);
+  if(!d) return;
+  d.requests++;
+  myRequests.unshift({ id:Date.now(), food:d.food, donor:d.donor.name, status:'pending', requestedAt:'Just now' });
+  popOverlay('detail');
+  showToast('Donation requested successfully!');
+}
+
+/* ===== Render: Requests ===== */
+function renderRequests(){
+  const role = state.user?.role || 'donor';
+  let content = '';
+
+  if(role === 'donor'){
+    content = renderDonorRequests();
+  } else if(role === 'receiver'){
+    content = renderReceiverRequests();
+  } else if(role === 'volunteer'){
+    content = renderVolunteerTasks();
+  } else {
+    content = renderAdminRequests();
+  }
+
+  const html = `
+    <div style="padding:20px 20px 0">
+      <h2 style="font-size:22px;font-weight:800;color:var(--text)">Requests</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:4px">${role==='volunteer'?'Manage your delivery tasks':role==='receiver'?'Track your food requests':'Manage incoming donation requests'}</p>
+    </div>
+    <div style="padding:16px 20px">
+      ${content}
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn btn-outline" onclick="openMyDonations()"><i class="fas fa-box-open"></i> My Donations</button>
+      </div>
+    </div>
+  `;
+  $('#screen-requests').innerHTML = html;
+}
+
+function renderDonorRequests(){
+  if(!myRequests.length) return '<p style="text-align:center;color:var(--text-muted);padding:40px 0;font-weight:600">No requests yet. Your incoming requests will appear here.</p>';
+  return `<div class="req-tabs">
+    <div class="req-tab ${state.reqTab==='incoming'?'active':''}" onclick="state.reqTab='incoming';renderRequests()">Incoming (${myRequests.length})</div>
+    <div class="req-tab ${state.reqTab=='outgoing'?'active':''}" onclick="state.reqTab='outgoing';renderRequests()">Outgoing</div>
+  </div>
+  ${state.reqTab==='incoming' ? myRequests.map(r => `
+    <div class="req-card">
+      <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:8px">
+        <h4>${r.food}</h4>
+        <span class="status-badge status-${r.status}"><i class="fas fa-${r.status==='pending'?'clock':r.status==='approved'?'check':r.status==='rejected'?'times':'truck'}"></i> ${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span>
+      </div>
+      <div class="req-info">
+        <span><i class="fas fa-user"></i> ${r.donor}</span>
+        <span><i class="fas fa-clock"></i> ${r.requestedAt}</span>
+      </div>
+      ${r.status==='pending' ? `<div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="updateRequestStatus(${r.id},'approved')"><i class="fas fa-check"></i> Approve</button>
+        <button class="btn btn-outline btn-sm" onclick="updateRequestStatus(${r.id},'rejected')"><i class="fas fa-times"></i> Decline</button>
+      </div>` : ''}
+    </div>
+  `).join('') : '<p style="text-align:center;color:var(--text-muted);padding:30px;font-weight:600">No outgoing requests</p>'}`;
+}
+
+function renderReceiverRequests(){
+  if(!myRequests.length) return '<p style="text-align:center;color:var(--text-muted);padding:40px 0;font-weight:600">You haven\'t made any requests yet. Browse donations to get started.</p>';
+  return myRequests.map(r => `
+    <div class="req-card">
+      <div style="display:flex;align-items:start;justify-content:space-between;margin-bottom:8px">
+        <h4>${r.food}</h4>
+        <span class="status-badge status-${r.status}"><i class="fas fa-${r.status==='pending'?'clock':r.status==='approved'?'check':'times'}"></i> ${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span>
+      </div>
+      <div class="req-info">
+        <span><i class="fas fa-user"></i> From: ${r.donor}</span>
+        <span><i class="fas fa-clock"></i> Requested: ${r.requestedAt}</span>
+      </div>
+      ${r.status==='pending' ? `<button class="btn btn-outline btn-sm" onclick="cancelRequest(${r.id})"><i class="fas fa-times"></i> Cancel Request</button>` : ''}
+      ${r.status==='approved' ? `<button class="btn btn-primary btn-sm" onclick="showToast('QR code sent to your email','info')"><i class="fas fa-qrcode"></i> View Pickup QR</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderVolunteerTasks(){
+  if(!volunteerTasks.length) return '<p style="text-align:center;color:var(--text-muted);padding:40px 0;font-weight:600">No delivery tasks available right now.</p>';
+  return volunteerTasks.map(t => `
+    <div class="req-card">
+      <h4>${t.food}</h4>
+      <div class="req-info">
+        <span><i class="fas fa-arrow-right-from-bracket"></i> From: ${t.from}</span>
+        <span><i class="fas fa-arrow-right-to-bracket"></i> To: ${t.to}</span>
+        <span><i class="fas fa-map-marker-alt"></i> ${t.address}</span>
+      </div>
+      <span class="status-badge status-${t.status==='available'?'pending':'picked'}"><i class="fas fa-${t.status==='available'?'box':'truck'}"></i> ${t.status==='available'?'Available':'Picked Up'}</span>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        ${t.status==='available' ? `<button class="btn btn-primary btn-sm" onclick="acceptDelivery(${t.id})"><i class="fas fa-check"></i> Accept Delivery</button>` : `<button class="btn btn-accent btn-sm" onclick="completeDelivery(${t.id})"><i class="fas fa-flag-checkered"></i> Mark Delivered</button>`}
+        <button class="btn btn-outline btn-sm" onclick="showToast('Opening navigation...','info')"><i class="fas fa-directions"></i> Navigate</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdminRequests(){ return renderDonorRequests(); }
+
+function updateRequestStatus(id, status){
+  const req = myRequests.find(r=>r.id===id);
+  if(req) req.status = status;
+  renderRequests();
+  showToast(status==='approved' ? 'Request approved' : 'Request declined', status==='approved'?'success':'info');
+}
+
+function cancelRequest(id){
+  const idx = myRequests.findIndex(r=>r.id===id);
+  if(idx > -1) myRequests.splice(idx, 1);
+  renderRequests();
+  showToast('Request cancelled','info');
+}
+
+function acceptDelivery(id){
+  const t = volunteerTasks.find(x=>x.id===id);
+  if(t) t.status = 'picked';
+  renderRequests();
+  showToast('Delivery accepted! Head to pickup location.','success');
+}
+
+function completeDelivery(id){
+  const t = volunteerTasks.find(x=>x.id===id);
+  if(t) t.status = 'delivered';
+  renderRequests();
+  showToast('Delivery marked as completed!','success');
+}
+
+/* ===== Render: Notifications ===== */
+function renderNotifications(){
+  const html = `
+    <div style="padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--text)">Notifications</h2>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:4px">${notifications.filter(n=>!n.read).length} unread</p>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark All Read</button>
+    </div>
+    <div style="padding:16px 20px">
+      ${notifications.length ? notifications.map(n => `
+        <div class="notif-item ${n.read?'':'unread'}" onclick="readNotification(${n.id})">
+          <div class="notif-icon" style="background:${n.bg};color:${n.color}"><i class="fas ${n.icon}"></i></div>
+          <div class="notif-content">
+            <h4>${n.title}</h4>
+            <p>${n.message}</p>
+          </div>
+          <span class="notif-time">${n.time}</span>
+        </div>
+      `).join('') : '<p style="text-align:center;color:var(--text-muted);padding:40px 0;font-weight:600">No notifications yet</p>'}
+    </div>
+  `;
+  $('#screen-notifications').innerHTML = html;
+}
+
+function readNotification(id){
+  const n = notifications.find(x=>x.id===id);
+  if(n) n.read = true;
+  renderNotifications();
+  updateNavBadge();
+}
+
+function markAllRead(){
+  notifications.forEach(n => n.read = true);
+  renderNotifications();
+  updateNavBadge();
+  showToast('All notifications marked as read','info');
+}
+
+/* ===== Render: Profile ===== */
+function renderProfile(){
+  const u = state.user;
+  if(!u) return;
+  const roleColors = { donor:'#16A34A', receiver:'#F97316', volunteer:'#3B82F6', admin:'#8B5CF6' };
+  const roleIcons = { donor:'fa-hand-holding-heart', receiver:'fa-hands-helping', volunteer:'fa-truck', admin:'fa-shield-halved' };
+  const html = `
+    <div class="profile-header">
+      <div class="profile-avatar">${u.initials}</div>
+      <h2>${u.name}</h2>
+      <div class="profile-role"><i class="fas ${roleIcons[u.role]}"></i> ${u.role.charAt(0).toUpperCase()+u.role.slice(1)}</div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="num">${myDonations.length}</div><div class="label">Donations</div></div>
+      <div class="profile-stat"><div class="num">${myDonations.filter(d=>d.status==='completed').length * 12}</div><div class="label">Meals Shared</div></div>
+      <div class="profile-stat"><div class="num">${myDonations.filter(d=>d.status==='completed').length}</div><div class="label">Completed</div></div>
+    </div>
+
+    <div class="badges-section">
+      <h3>Rewards & Badges</h3>
+      <div class="badges-grid">
+        <div class="badge-item"><i class="fas fa-seedling" style="color:#16A34A"></i> First Donation</div>
+        <div class="badge-item"><i class="fas fa-fire" style="color:#F97316"></i> 3-Day Streak</div>
+        <div class="badge-item"><i class="fas fa-trophy" style="color:#F59E0B"></i> Generous Giver</div>
+        <div class="badge-item"><i class="fas fa-star" style="color:#8B5CF6"></i> Top Donor</div>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-item" onclick="openMyDonations()">
+        <i class="fas fa-box-open"></i><span>My Donations</span><i class="fas fa-chevron-right chevron"></i>
+      </div>
+      <div class="menu-item" onclick="showToast('Opening donation history...','info')">
+        <i class="fas fa-history"></i><span>Donation History</span><i class="fas fa-chevron-right chevron"></i>
+      </div>
+      <div class="menu-item" onclick="showToast('Opening ratings...','info')">
+        <i class="fas fa-star"></i><span>Ratings & Feedback</span><i class="fas fa-chevron-right chevron"></i>
+      </div>
+      ${u.role==='admin' ? `
+      <div class="menu-item" onclick="openAdminDashboard()" style="border-color:var(--primary-light)">
+        <i class="fas fa-chart-bar" style="color:var(--accent)"></i><span style="color:var(--accent)">Admin Dashboard</span><i class="fas fa-chevron-right chevron"></i>
+      </div>` : ''}
+      <div style="height:8px"></div>
+      <div class="menu-item">
+        <i class="fas fa-moon"></i><span>Dark Mode</span>
+        <div class="toggle ${state.darkMode?'on':''}" onclick="toggleDarkMode()" role="switch" aria-checked="${state.darkMode}" tabindex="0"></div>
+      </div>
+      <div class="menu-item" onclick="showToast('Language settings coming soon','info')">
+        <i class="fas fa-globe"></i><span>Language</span><span style="font-size:13px;color:var(--text-muted);margin-right:8px">English</span><i class="fas fa-chevron-right chevron"></i>
+      </div>
+      <div class="menu-item" onclick="showToast('Opening settings...','info')">
+        <i class="fas fa-cog"></i><span>Settings</span><i class="fas fa-chevron-right chevron"></i>
+      </div>
+      <div class="menu-item" onclick="showToast('Opening help center...','info')">
+        <i class="fas fa-question-circle"></i><span>Help & Support</span><i class="fas fa-chevron-right chevron"></i>
+      </div>
+      <div style="height:8px"></div>
+      <div class="menu-item" onclick="handleLogout()" style="border-color:var(--danger-light)">
+        <i class="fas fa-sign-out-alt" style="color:var(--danger)"></i><span style="color:var(--danger)">Logout</span>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+  `;
+  $('#screen-profile').innerHTML = html;
+}
+
+function toggleDarkMode(){
+  state.darkMode = !state.darkMode;
+  document.documentElement.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
+  renderProfile();
+  showToast(state.darkMode ? 'Dark mode enabled' : 'Light mode enabled', 'info');
+}
+
+function handleLogout(){
+  openModal(`
+    <div style="text-align:center;padding:10px 0">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--danger-light);color:var(--danger);display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px"><i class="fas fa-sign-out-alt"></i></div>
+      <h3 style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:8px">Logout</h3>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px">Are you sure you want to sign out of FoodLink?</p>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline" style="flex:1" onclick="closeModal({target:document.getElementById('modal')})">Cancel</button>
+        <button class="btn btn-danger" style="flex:1" onclick="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  `);
+}
+
+function confirmLogout(){
+  closeModal({target:$('#modal')});
+  state.user = null;
+  $('#appShell').classList.remove('show');
+  setTimeout(()=>{
+    $('#authScreen').style.display='flex';
+    $('#authScreen').classList.remove('hide');
+    switchAuthTab('login');
+    // Clear form fields
+    $('#loginEmail').value='';
+    $('#loginPass').value='';
+  }, 400);
+  showToast('Logged out successfully','info');
+}
+
+/* ===== Overlay: My Donations ===== */
+function openMyDonations(){
+  const tabs = ['active','completed','expired'];
+  const html = `
+    <div class="overlay-header">
+      <button class="back-btn" onclick="popOverlay('mydonations')" aria-label="Go back"><i class="fas fa-arrow-left"></i></button>
+      <h3>My Donations</h3>
+    </div>
+    <div class="overlay-body">
+      <div class="req-tabs" style="margin-bottom:20px">
+        ${tabs.map(t => `<div class="req-tab ${state.myDonTab===t?'active':''}" onclick="state.myDonTab='${t}';openMyDonations()">${t.charAt(0).toUpperCase()+t.slice(1)} (${myDonations.filter(d=>d.status===t).length})</div>`).join('')}
+      </div>
+      ${myDonations.filter(d=>d.status===state.myDonTab).map(d => `
+        <div class="req-card" style="display:flex;gap:14px;align-items:center">
+          <img src="${d.image}" alt="${d.food}" style="width:70px;height:70px;border-radius:12px;object-fit:cover;flex-shrink:0">
+          <div style="flex:1;min-width:0">
+            <h4 style="margin-bottom:4px">${d.food}</h4>
+            <div class="req-info" style="margin-bottom:8px">
+              <span><i class="fas fa-box"></i> ${d.quantity}</span>
+              <span><i class="fas fa-users"></i> ${d.servings} servings</span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <span class="status-badge status-${d.status==='active'?'approved':d.status==='completed'?'delivered':'rejected'}">${d.status.charAt(0).toUpperCase()+d.status.slice(1)}</span>
+              ${d.requests > 0 ? `<span class="status-badge status-pending">${d.requests} requests</span>` : ''}
+            </div>
+          </div>
+          ${d.status==='active' ? `<button class="btn btn-outline btn-sm" onclick="cancelMyDonation(${d.id})" style="flex-shrink:0;padding:8px 10px"><i class="fas fa-times"></i></button>` : ''}
+        </div>
+      `).join('') || '<p style="text-align:center;color:var(--text-muted);padding:40px 0;font-weight:600">No ' + state.myDonTab + ' donations</p>'}
+    </div>
+  `;
+  $('#overlay-mydonations').innerHTML = html;
+  pushOverlay('mydonations');
+}
+
+function cancelMyDonation(id){
+  const d = myDonations.find(x=>x.id===id);
+  if(d) d.status = 'expired';
+  const main = donations.find(x=>x.id===id);
+  if(main) main.status = 'expired';
+  openMyDonations();
+  showToast('Donation cancelled','info');
+}
+
+/* ===== Overlay: Admin Dashboard ===== */
+function openAdminDashboard(){
+  const html = `
+    <div class="overlay-header">
+      <button class="back-btn" onclick="popOverlay('admin')" aria-label="Go back"><i class="fas fa-arrow-left"></i></button>
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="overlay-body">
+      <div class="admin-stats">
+        <div class="admin-stat">
+          <div class="as-icon" style="background:#DCFCE7;color:#16A34A"><i class="fas fa-users"></i></div>
+          <div class="as-num">1,247</div>
+          <div class="as-label">Total Users</div>
+        </div>
+        <div class="admin-stat">
+          <div class="as-icon" style="background:#FFF7ED;color:#F97316"><i class="fas fa-box-open"></i></div>
+          <div class="as-num">${donations.filter(d=>d.status==='active').length}</div>
+          <div class="as-label">Active Donations</div>
+        </div>
+        <div class="admin-stat">
+          <div class="as-icon" style="background:#FEF3C7;color:#F59E0B"><i class="fas fa-utensils"></i></div>
+          <div class="as-num">12,453</div>
+          <div class="as-label">Meals Shared</div>
+        </div>
+        <div class="admin-stat">
+          <div class="as-icon" style="background:#D1FAE5;color:#10B981"><i class="fas fa-leaf"></i></div>
+          <div class="as-num">2.8 tons</div>
+          <div class="as-label">Waste Reduced</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <h4>Weekly Donations Trend</h4>
+        <div class="bar-chart">
+          ${[
+            {label:'Mon',val:45,color:'#16A34A'},
+            {label:'Tue',val:62,color:'#22C55E'},
+            {label:'Wed',val:38,color:'#16A34A'},
+            {label:'Thu',val:71,color:'#22C55E'},
+            {label:'Fri',val:55,color:'#16A34A'},
+            {label:'Sat',val:83,color:'#F97316'},
+            {label:'Sun',val:48,color:'#16A34A'},
+          ].map(b => `
+            <div class="bar-row">
+              <span class="bar-label">${b.label}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${b.val}%;background:${b.color}"><span>${b.val}</span></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <h4>Food Categories Distribution</h4>
+        <div class="bar-chart">
+          ${[
+            {label:'Veggies',val:35,color:'#22C55E'},
+            {label:'Bakery',val:22,color:'#D97706'},
+            {label:'Fruits',val:18,color:'#EF4444'},
+            {label:'Dairy',val:12,color:'#F97316'},
+            {label:'Meat',val:8,color:'#DC2626'},
+            {label:'Other',val:5,color:'#6B7280'},
+          ].map(b => `
+            <div class="bar-row">
+              <span class="bar-label">${b.label}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${b.val}%;background:${b.color}"><span>${b.val}%</span></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="admin-list">
+        <div class="admin-list-header"><h4>Recent Users</h4></div>
+        ${[
+          {name:'Smarath Verma',role:'Donor',status:'active'},
+          {name:'Malik Kumar',role:'Donor',status:'active'},
+          {name:'Manider Singh',role:'Receiver',status:'active'},
+          {name:'Talwinder Singh',role:'Volunteer',status:'active'},
+          {name:'Jaspreet Singh',role:'Receiver',status:'flagged'},
+        ].map(u => `
+          <div class="admin-list-item">
+            <div class="al-avatar">${u.name.split(' ').map(w=>w[0]).join('')}</div>
+            <div class="al-info">
+              <h5>${u.name}</h5>
+              <p>${u.role}</p>
+            </div>
+            <div class="al-actions">
+              <span class="status-badge status-${u.status==='active'?'approved':'rejected'}">${u.status}</span>
+              ${u.status==='flagged' ? `<button class="btn btn-sm btn-outline" style="padding:6px 10px;font-size:11px" onclick="showToast('User reviewed','info')"><i class="fas fa-eye"></i></button>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+  `;
+  $('#overlay-admin').innerHTML = html;
+  pushOverlay('admin');
+  // Animate bars
+  setTimeout(()=>{
+    $$('.bar-fill').forEach(b => { const w = b.style.width; b.style.width='0'; requestAnimationFrame(()=> b.style.width=w); });
+  }, 100);
+}
+
+/* ===== Overlay: Chat ===== */
+function openChat(donationId){
+  const d = donations.find(x=>x.id===donationId);
+  if(!d) return;
+  state.chatDonation = d;
+  renderChat();
+  pushOverlay('chat');
+}
+
+function renderChat(){
+  const d = state.chatDonation;
+  if(!d) return;
+  const html = `
+    <div class="overlay-header">
+      <button class="back-btn" onclick="popOverlay('chat')" aria-label="Go back"><i class="fas fa-arrow-left"></i></button>
+      <div class="donor-avatar" style="width:32px;height:32px;font-size:12px;border-radius:8px">${d.donor.initials}</div>
+      <h3 style="margin-left:-4px">${d.donor.name}</h3>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div style="text-align:center;padding:10px;font-size:11px;color:var(--text-muted);font-weight:600;background:var(--primary-light);border-radius:8px;margin-bottom:8px">
+        Regarding: ${d.food}
+      </div>
+      ${state.messages.map(m => `
+        <div class="chat-bubble ${m.sent?'sent':'received'}">
+          ${m.text}
+          <div class="chat-time">${m.time}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="chat-input-bar">
+      <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()" aria-label="Type a message">
+      <button class="chat-send" onclick="sendMessage()" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  `;
+  $('#overlay-chat').innerHTML = html;
+  // Scroll to bottom
+  setTimeout(()=>{
+    const msgs = $('#chatMessages');
+    if(msgs) msgs.scrollTop = msgs.scrollHeight;
+  }, 50);
+}
+
+function sendMessage(){
+  const input = $('#chatInput');
+  if(!input) return;
+  const text = input.value.trim();
+  if(!text) return;
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit'});
+  state.messages.push({ text, sent:true, time });
+  input.value = '';
+  renderChat();
+  // Simulate reply
+  setTimeout(()=>{
+    const replies = [
+      'Sure, that works for me!',
+      'Great, I\'ll have it ready.',
+      'No problem at all.',
+      'Thank you for your interest!',
+      'Let me check and get back to you.',
+      'Perfect, see you then!',
+    ];
+    state.messages.push({
+      text: replies[Math.floor(Math.random()*replies.length)],
+      sent:false, time: new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
+    });
+    renderChat();
+  }, 1200);
+}
+
+/* ===== Initialize ===== */
+function init(){
+  // Set default expiry to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate()+1);
+  tomorrow.setHours(18,0,0,0);
+  // Start splash
+  initSplash();
+}
+
+// Start the app
+init();
+</script>
+</body>
+</html>
